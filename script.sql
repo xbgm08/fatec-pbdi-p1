@@ -63,3 +63,25 @@ BEGIN
     CLOSE cur_passengers;
 END;
 $$
+
+-- Enunciado 4 - Tarifa versus embarque
+DO $$
+DECLARE
+    cur_passengers CURSOR FOR 
+        SELECT * FROM tb_titanic;
+    v_passenger RECORD;
+    v_somador INT;
+BEGIN
+    OPEN cur_passengers;
+    v_somador := 0;
+    LOOP
+        FETCH cur_passengers INTO v_passenger;
+        EXIT WHEN NOT FOUND;
+        IF v_passenger.fare > 50  AND v_passenger.embarked = 'C' THEN
+            v_somador := v_somador + 1;
+        END IF;
+    END LOOP;
+    RAISE NOTICE 'O número de passageiros que pagaram mais de 50 e embarcaram em Cherbourg é: %', v_somador;
+    CLOSE cur_passengers;
+END;
+$$
