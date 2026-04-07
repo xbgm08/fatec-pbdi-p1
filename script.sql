@@ -28,3 +28,38 @@ BEGIN
     CLOSE cur_sobreviventes;
 END;
 $$;
+
+-- Enunciado 3 - Sobrevivência em função do gênero
+DO $$
+DECLARE
+	cur_passengers REFCURSOR;
+	v_total_passenger RECORD;
+	v_sex VARCHAR(200) := 'female';
+	v_tabela_titanic VARCHAR(200) := 'tb_titanic';
+BEGIN
+	OPEN cur_passengers FOR EXECUTE
+		format (
+			'
+			SELECT 
+				COUNT (*)
+			FROM
+				%s
+			WHERE 
+				sex = $1
+				AND	survived = true
+			'
+		,
+		v_tabela_titanic
+		) USING v_sex;
+
+	FETCH cur_passengers INTO v_total_passenger;
+
+    IF v_total_passenger IS NULL OR v_total_passenger = 0 THEN
+        RAISE NOTICE '-1';
+    END IF;
+
+	RAISE NOTICE '%', v_total_passenger;
+
+    CLOSE cur_passengers;
+END;
+$$
