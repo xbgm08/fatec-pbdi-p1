@@ -85,3 +85,32 @@ BEGIN
     CLOSE cur_passengers;
 END;
 $$
+
+-- Enunciado 5 Limpeza de valores NULL
+DO $$
+DECLARE
+    cur_passengers REFCURSOR;
+    v_passenger RECORD;
+BEGIN
+    OPEN cur_passengers SCROLL FOR SELECT * FROM tb_titanic;
+    LOOP
+        FETCH cur_passengers INTO v_passenger;
+        
+        EXIT WHEN NOT FOUND;
+
+        IF v_passenger.survived IS NULL OR v_passenger.pclass IS NULL OR v_passenger.sex IS NULL OR v_passenger.fare IS NULL OR v_passenger.embarked IS NULL THEN
+            RAISE NOTICE 'Passageiro a ser removido: %', v_passenger;
+            DELETE FROM tb_titanic WHERE cod_passenger = v_passenger.cod_passenger;
+        END IF;
+    END LOOP;
+
+    LOOP
+        FETCH BACKWARD FROM cur_passengers INTO v_passenger;
+
+        EXIT WHEN NOT FOUND;
+
+        RAISE NOTICE 'Passageiro restante: %', v_passenger;
+    END LOOP;
+    CLOSE cur_passengers;
+END;
+$$
